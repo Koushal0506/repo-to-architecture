@@ -1,0 +1,33 @@
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Node / Frontend
+node_modules/
+dist/
+build/
+
+# FAISS index artifacts (keep folder via .gitkeep)
+backend/faiss_indexes/*
+!backend/faiss_indexes/.gitkeep
+
+# Temporary cloned repositories
+temp_repos/
+tmp_repos/
+*.tmp
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
