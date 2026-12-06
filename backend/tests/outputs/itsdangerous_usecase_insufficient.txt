@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "INSUFFICIENT_CONTEXT",
+    "message": "Not enough routes, actors, or permission boundaries were found in the indexed repository."
+  }
+}

@@ -1,0 +1,29 @@
+flowchart TD
+    MainApp["FastAPI Server (app/main.py)"]
+    PingRouter["Ping Router (api/ping.py)"]
+    NotesRouter["Notes Router (api/notes.py)"]
+    CrudModule["CRUD Module (api/crud.py)"]
+    Models["Pydantic Models (api/models.py)"]
+    DBEngine["SQLAlchemy Engine (db.py)"]
+    DBMetadata["SQLAlchemy Metadata (db.py)"]
+    DatabaseObj["Database (databases) (db.py)"]
+    NotesTable["Notes Table (db.py)"]
+    PostgresDB["PostgreSQL DB (docker-compose)"]
+
+    MainApp --> PingRouter
+    MainApp --> NotesRouter
+    MainApp --> DatabaseObj
+    MainApp --> DBEngine
+    MainApp --> DBMetadata
+
+    NotesRouter --> CrudModule
+    NotesRouter --> Models
+
+    CrudModule --> DatabaseObj
+    CrudModule --> NotesTable
+    CrudModule --> Models
+
+    DBEngine --> NotesTable
+    DBMetadata --> NotesTable
+
+    DatabaseObj --> PostgresDB

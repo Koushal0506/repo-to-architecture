@@ -1,0 +1,50 @@
+sequenceDiagram
+    participant Client
+    participant Signer as Signer
+    participant TimedSigner as TimedSigner
+    participant Encoding as Encoding
+    participant Algorithm as Algorithm
+
+    Client->>Signer: sign(value)
+    Signer->>Encoding: want_bytes(value)
+    Encoding-->>Signer: bytes_value
+    Signer->>TimedSigner: get_timestamp()
+    TimedSigner->>Encoding: int_to_bytes(timestamp)
+    Encoding-->>TimedSigner: bytes_timestamp
+    TimedSigner->>Encoding: base64_encode(bytes_timestamp)
+    Encoding-->>TimedSigner: b64_timestamp
+    TimedSigner->>Encoding: want_bytes(self.sep)
+    Encoding-->>TimedSigner: sep_bytes
+    TimedSigner->>Signer: get_signature(value+sep+b64_timestamp)
+    Signer->>Algorithm: verify_signature(key, value, sig) (inside get_signature)
+    Algorithm-->>Signer: signature
+    Signer-->>TimedSigner: signature
+    TimedSigner->>Signer: combine value, sep, timestamp, signature
+    Signer-->>Client: signed_bytes
+
+    Client->>Signer: unsign(signed_bytes)
+    Signer->>Encoding: want_bytes(signed_bytes)
+    Encoding-->>Signer: signed_bytes
+    Signer->>Signer: check separator presence
+    alt separator missing
+        Signer->>Signer: raise BadSignature
+    else
+        Signer->>Signer: split value, sig
+        Signer->>Algorithm: verify_signature(key, value, sig)
+        Algorithm-->>Signer: bool
+        alt valid
+            Signer-->>Client: original_value
+        else
+            Signer->>Signer: raise BadSignature
+        end
+    end
+
+    Client->>TimedSigner: unsign(signed_bytes, max_age, return_timestamp)
+    TimedSigner->>Signer: super().unsign(signed_bytes)
+    Signer-->>TimedSigner: result or raise BadSignature
+    alt BadSignature caught
+        TimedSigner->>TimedSigner: handle sig_error, extract payload
+    end
+    TimedSigner->>Encoding: want_bytes(self.sep)
+    Encoding-->>TimedSigner: sep_bytes
+    TimedSigner-->>Client: value (or (value, timestamp) if return_timestamp)

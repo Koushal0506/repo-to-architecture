@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "INSUFFICIENT_CONTEXT",
+    "message": "No database models were found in the indexed repository."
+  }
+}

@@ -1,0 +1,20 @@
+flowchart LR
+Client["Client"] --> Ping["GET /ping"]
+Client --> Create["POST /notes/"]
+Client --> Read["GET /notes/{id}/"]
+Client --> ReadAll["GET /notes/"]
+Client --> Update["PUT /notes/{id}/"]
+Client --> Delete["DELETE /notes/{id}/"]
+
+Ping --> PingHandler["ping.pong"]
+Create --> CrudPost["crud.post"]
+Read --> CrudGet["crud.get"]
+ReadAll --> CrudGetAll["crud.get_all"]
+Update --> CrudPut["crud.put"]
+Delete --> CrudDelete["crud.delete"]
+
+CrudPost --> DB["Database"]
+CrudGet --> DB
+CrudGetAll --> DB
+CrudPut --> DB
+CrudDelete --> DB

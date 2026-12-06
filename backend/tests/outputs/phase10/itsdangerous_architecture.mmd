@@ -1,0 +1,54 @@
+flowchart TD
+Project["itsdangerous (Python package)"]
+UrlSafe["url_safe.py"]
+Serializer["serializer.py"]
+Json["_json.py"]
+Encoding["encoding.py"]
+Exc["exc.py"]
+Timed["timed.py"]
+Signer["signer.py"]
+Tests["tests/"]
+Docs["Sphinx Documentation"]
+CI["GitHub Actions (tox, uv)"]
+Linter["ruff"]
+TypeCheck["mypy / pyright"]
+Coverage["coverage"]
+PreCommit["pre-commit"]
+GHAUpdate["gha-update"]
+Discord["Discord (chat)"]
+Discussions["GitHub Discussions"]
+Build["flit build"]
+
+Project --> UrlSafe
+Project --> Serializer
+Project --> Json
+Project --> Encoding
+Project --> Exc
+Project --> Timed
+Project --> Signer
+
+Serializer --> Signer
+Serializer --> Json
+
+UrlSafe --> Encoding
+UrlSafe --> Json
+UrlSafe --> Timed
+
+Docs --> Project
+CI --> Project
+CI --> Linter
+CI --> TypeCheck
+CI --> Coverage
+CI --> PreCommit
+CI --> GHAUpdate
+
+Linter --> ruff
+TypeCheck --> mypy
+TypeCheck --> pyright
+Coverage --> coverage
+PreCommit --> pre-commit
+GHAUpdate --> gha-update
+
+Discord --> Project
+Discussions --> Project
+Build --> Project

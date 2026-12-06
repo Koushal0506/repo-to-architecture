@@ -1,0 +1,47 @@
+flowchart TD
+FastAPIApp["FastAPI App (app/main.py)"]
+IngestRouter["Ingest Router (app/routers/ingest.py)"]
+ChatRouter["Chat Router (app/routers/chat.py)"]
+DiagramRouter["Diagram Router (app/routers/diagram.py)"]
+PingRouter["Ping Router (app/api/ping)"]
+NotesRouter["Notes Router (app/api/notes)"]
+Config["Config (app/config.py)"]
+Middleware["Middleware (app/middleware)"]
+RateLimiter["Rate Limiter (slowapi)"]
+RequestLogging["Request Logging Middleware"]
+DB["Database (app/db)"]
+Engine["Engine (app/db)"]
+Metadata["Metadata (app/db)"]
+VectorStore["Vector Store Service (app/services/vector_store)"]
+LLMService["LLM Service (app/services/llm)"]
+DiagramService["Diagram Service (app/services/diagram_chain)"]
+HealthEndpoint["Health Check Endpoint (app/main.py)"]
+IngestEndpoint["POST /api/ingest"]
+CheckUpdateEndpoint["GET /api/repos/{repo_id}/check-update"]
+ExternalFAISS["FAISS Index"]
+ExternalLLM["LLM Provider"]
+
+FastAPIApp --> IngestRouter
+FastAPIApp --> ChatRouter
+FastAPIApp --> DiagramRouter
+FastAPIApp --> PingRouter
+FastAPIApp --> NotesRouter
+FastAPIApp --> Middleware
+FastAPIApp --> DB
+FastAPIApp --> HealthEndpoint
+
+IngestRouter --> IngestEndpoint
+IngestRouter --> CheckUpdateEndpoint
+
+Middleware --> RateLimiter
+Middleware --> RequestLogging
+
+DB --> Engine
+DB --> Metadata
+
+DiagramRouter --> DiagramService
+DiagramService --> VectorStore
+DiagramService --> LLMService
+
+VectorStore --> ExternalFAISS
+LLMService --> ExternalLLM

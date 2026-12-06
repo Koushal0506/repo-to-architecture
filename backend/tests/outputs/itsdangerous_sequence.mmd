@@ -1,0 +1,36 @@
+sequenceDiagram
+    participant Client
+    participant TimedSigner as "TimedSigner"
+    participant Signer as "Signer"
+    participant Encoding as "encoding.py"
+    participant Algorithm as "Algorithm"
+    participant BadSignature as "BadSignature"
+
+    Client->>TimedSigner: sign(value)
+    TimedSigner->>Encoding: want_bytes(value)
+    Encoding-->>TimedSigner: value_bytes
+    TimedSigner->>TimedSigner: timestamp = get_timestamp()
+    TimedSigner->>Encoding: base64_encode(int_to_bytes(timestamp))
+    Encoding-->>TimedSigner: timestamp_bytes
+    TimedSigner->>TimedSigner: combine value_bytes + sep + timestamp_bytes
+    TimedSigner->>TimedSigner: get_signature(combined)
+    TimedSigner->>Algorithm: sign(combined)   Note: algorithm signs internally
+    Algorithm-->>TimedSigner: signature
+    TimedSigner-->>Client: signed_bytes
+
+    Client->>TimedSigner: unsign(signed_value, max_age?, return_timestamp?)
+    TimedSigner->>Signer: super().unsign(signed_value)
+    Signer->>Encoding: want_bytes(signed_value)
+    Encoding-->>Signer: signed_bytes
+    Signer->>Signer: split value, sig = signed_bytes.rsplit(sep,1)
+    Signer->>Algorithm: verify_signature(value, sig)
+    Algorithm-->>Signer: bool
+    alt signature valid
+        Signer-->>TimedSigner: value
+    else signature invalid
+        Signer->>BadSignature: raise BadSignature(payload=value)
+        BadSignature-->>TimedSigner: caught as e
+        TimedSigner->>TimedSigner: result = e.payload or b""
+    end
+    TimedSigner->>TimedSigner: handle timestamp validation (if needed)
+    TimedSigner-->>Client: value (or (value, timestamp) if return_timestamp)

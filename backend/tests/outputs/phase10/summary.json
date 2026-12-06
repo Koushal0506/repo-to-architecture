@@ -1,0 +1,80 @@
+[
+  {
+    "repo": "fastapi-crud-async",
+    "mode": "architecture",
+    "status": "OK",
+    "repaired": false,
+    "warnings": [],
+    "retrieval_seconds": 29.859,
+    "llm_seconds": 2.518,
+    "generation_seconds": 32.376,
+    "output_file": "d:\\KOUSHAL\\Study_Material\\Minor_Project\\backend\\tests\\outputs\\phase10\\fastapi-crud-async_architecture.mmd"
+  },
+  {
+    "repo": "fastapi-crud-async",
+    "mode": "sequence",
+    "status": "OK",
+    "repaired": false,
+    "warnings": [],
+    "retrieval_seconds": 0.132,
+    "llm_seconds": 1.558,
+    "generation_seconds": 1.69,
+    "output_file": "d:\\KOUSHAL\\Study_Material\\Minor_Project\\backend\\tests\\outputs\\phase10\\fastapi-crud-async_sequence.mmd"
+  },
+  {
+    "repo": "fastapi-crud-async",
+    "mode": "er",
+    "status": "OK",
+    "repaired": false,
+    "warnings": [],
+    "retrieval_seconds": 0.102,
+    "llm_seconds": 1.01,
+    "generation_seconds": 1.111,
+    "output_file": "d:\\KOUSHAL\\Study_Material\\Minor_Project\\backend\\tests\\outputs\\phase10\\fastapi-crud-async_er.mmd"
+  },
+  {
+    "repo": "fastapi-crud-async",
+    "mode": "usecase",
+    "status": "OK",
+    "repaired": false,
+    "warnings": [],
+    "retrieval_seconds": 0.117,
+    "llm_seconds": 2.104,
+    "generation_seconds": 2.22,
+    "output_file": "d:\\KOUSHAL\\Study_Material\\Minor_Project\\backend\\tests\\outputs\\phase10\\fastapi-crud-async_usecase.mmd"
+  },
+  {
+    "repo": "itsdangerous",
+    "mode": "architecture",
+    "status": "OK",
+    "repaired": false,
+    "warnings": [],
+    "retrieval_seconds": 1.4,
+    "llm_seconds": 7.522,
+    "generation_seconds": 8.922,
+    "output_file": "d:\\KOUSHAL\\Study_Material\\Minor_Project\\backend\\tests\\outputs\\phase10\\itsdangerous_architecture.mmd"
+  },
+  {
+    "repo": "itsdangerous",
+    "mode": "sequence",
+    "status": "OK",
+    "repaired": false,
+    "warnings": [],
+    "retrieval_seconds": 0.433,
+    "llm_seconds": 26.787,
+    "generation_seconds": 27.22,
+    "output_file": "d:\\KOUSHAL\\Study_Material\\Minor_Project\\backend\\tests\\outputs\\phase10\\itsdangerous_sequence.mmd"
+  },
+  {
+    "repo": "itsdangerous",
+    "mode": "er",
+    "status": "INSUFFICIENT_CONTEXT",
+    "message": "No database models were found in the indexed repository."
+  },
+  {
+    "repo": "itsdangerous",
+    "mode": "usecase",
+    "status": "INSUFFICIENT_CONTEXT",
+    "message": "Not enough routes, actors, or permission boundaries were found in the indexed repository."
+  }
+]

@@ -1,0 +1,12 @@
+flowchart LR
+TestClient["Test Client"] --> Ping["GET /ping"]
+TestClient --> Create["POST /notes/"]
+TestClient --> Read["GET /notes/{id}/"]
+TestClient --> ReadAll["GET /notes/"]
+TestClient --> Update["PUT /notes/{id}/"]
+TestClient --> Delete["DELETE /notes/{id}/"]
+Create --> post["crud.post"]
+Read --> get["crud.get"]
+ReadAll --> getAll["crud.get_all"]
+Update --> put["crud.put"]
+Delete --> delete["crud.delete"]

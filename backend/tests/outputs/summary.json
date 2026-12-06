@@ -1,0 +1,163 @@
+[
+  {
+    "repo": "fastapi-crud-async",
+    "repo_id": "8983bf28776c",
+    "mode": "architecture",
+    "status": "OK",
+    "retrieval_seconds": 0.204,
+    "llm_seconds": 3.418,
+    "generation_seconds": 3.622,
+    "sources": [
+      "src/app/main.py",
+      "src/app/api/ping.py",
+      "src/app/api/notes.py",
+      "src/Dockerfile",
+      "src/app/api/notes.py",
+      "src/app/db.py",
+      "src/app/api/crud.py",
+      "docker-compose.yml",
+      "README.md",
+      "src/app/api/models.py",
+      "src/tests/conftest.py"
+    ],
+    "output_file": "d:\\KOUSHAL\\Study_Material\\Minor_Project\\backend\\tests\\outputs\\fastapi-crud-async_architecture.mmd",
+    "first_line": "flowchart TD"
+  },
+  {
+    "repo": "fastapi-crud-async",
+    "repo_id": "8983bf28776c",
+    "mode": "sequence",
+    "status": "OK",
+    "retrieval_seconds": 2.982,
+    "llm_seconds": 1.31,
+    "generation_seconds": 4.293,
+    "sources": [
+      "src/app/api/crud.py",
+      "src/app/api/notes.py",
+      "src/app/api/models.py",
+      "src/app/api/notes.py",
+      "src/app/api/ping.py",
+      "src/app/main.py",
+      "src/tests/test_notes.py",
+      "src/tests/test_notes.py",
+      "src/tests/test_notes.py",
+      "src/tests/test_notes.py",
+      "src/tests/test_ping.py",
+      "src/tests/test_notes.py"
+    ],
+    "output_file": "d:\\KOUSHAL\\Study_Material\\Minor_Project\\backend\\tests\\outputs\\fastapi-crud-async_sequence.mmd",
+    "first_line": "sequenceDiagram"
+  },
+  {
+    "repo": "fastapi-crud-async",
+    "repo_id": "8983bf28776c",
+    "mode": "er",
+    "status": "OK",
+    "retrieval_seconds": 3.13,
+    "llm_seconds": 1.038,
+    "generation_seconds": 4.168,
+    "sources": [
+      "src/app/api/models.py",
+      "src/app/db.py",
+      "src/app/api/crud.py",
+      "src/app/api/notes.py",
+      "src/app/main.py",
+      "src/app/api/notes.py",
+      "src/Dockerfile",
+      "src/tests/test_notes.py",
+      "src/tests/test_notes.py"
+    ],
+    "output_file": "d:\\KOUSHAL\\Study_Material\\Minor_Project\\backend\\tests\\outputs\\fastapi-crud-async_er.mmd",
+    "first_line": "erDiagram"
+  },
+  {
+    "repo": "fastapi-crud-async",
+    "repo_id": "8983bf28776c",
+    "mode": "usecase",
+    "status": "OK",
+    "retrieval_seconds": 0.132,
+    "llm_seconds": 1.617,
+    "generation_seconds": 1.748,
+    "sources": [
+      "src/app/api/ping.py",
+      "src/app/api/notes.py",
+      "src/app/main.py",
+      "src/app/api/notes.py",
+      "src/app/api/crud.py",
+      "README.md",
+      "src/tests/test_ping.py",
+      "src/tests/conftest.py",
+      "src/tests/test_notes.py",
+      "src/tests/test_notes.py",
+      "src/tests/test_notes.py",
+      "src/tests/test_notes.py"
+    ],
+    "output_file": "d:\\KOUSHAL\\Study_Material\\Minor_Project\\backend\\tests\\outputs\\fastapi-crud-async_usecase.mmd",
+    "first_line": "flowchart LR"
+  },
+  {
+    "repo": "itsdangerous",
+    "repo_id": "11c8c78cf8ae",
+    "mode": "architecture",
+    "status": "OK",
+    "retrieval_seconds": 0.19,
+    "llm_seconds": 4.168,
+    "generation_seconds": 4.358,
+    "sources": [
+      "pyproject.toml",
+      "pyproject.toml",
+      "pyproject.toml",
+      ".github/ISSUE_TEMPLATE/config.yml",
+      "pyproject.toml",
+      "src/itsdangerous/url_safe.py",
+      "pyproject.toml",
+      "README.md",
+      "docs/conf.py",
+      "pyproject.toml",
+      "src/itsdangerous/serializer.py",
+      "src/itsdangerous/serializer.py"
+    ],
+    "output_file": "d:\\KOUSHAL\\Study_Material\\Minor_Project\\backend\\tests\\outputs\\itsdangerous_architecture.mmd",
+    "first_line": "flowchart TD"
+  },
+  {
+    "repo": "itsdangerous",
+    "repo_id": "11c8c78cf8ae",
+    "mode": "sequence",
+    "status": "OK",
+    "retrieval_seconds": 0.123,
+    "llm_seconds": 5.753,
+    "generation_seconds": 5.876,
+    "sources": [
+      "src/itsdangerous/timed.py",
+      "src/itsdangerous/timed.py",
+      "src/itsdangerous/signer.py",
+      "tests/test_itsdangerous/test_signer.py",
+      "src/itsdangerous/signer.py",
+      "tests/test_itsdangerous/test_serializer.py",
+      "tests/test_itsdangerous/test_signer.py",
+      "README.md",
+      "src/itsdangerous/serializer.py",
+      "src/itsdangerous/encoding.py",
+      "src/itsdangerous/url_safe.py"
+    ],
+    "output_file": "d:\\KOUSHAL\\Study_Material\\Minor_Project\\backend\\tests\\outputs\\itsdangerous_sequence.mmd",
+    "first_line": "sequenceDiagram"
+  },
+  {
+    "repo": "itsdangerous",
+    "repo_id": "11c8c78cf8ae",
+    "mode": "er",
+    "status": "INSUFFICIENT_CONTEXT",
+    "message": "No database models were found in the indexed repository.",
+    "output_file": "d:\\KOUSHAL\\Study_Material\\Minor_Project\\backend\\tests\\outputs\\itsdangerous_er_insufficient.txt"
+  },
+  {
+    "repo": "itsdangerous",
+    "repo_id": "11c8c78cf8ae",
+    "mode": "usecase",
+    "status": "INSUFFICIENT_CONTEXT",
+    "message": "Not enough routes, actors, or permission boundaries were found in the indexed repository.",
+    "output_file": "d:\\KOUSHAL\\Study_Material\\Minor_Project\\backend\\tests\\outputs\\itsdangerous_usecase_insufficient.txt"
+  }
+]

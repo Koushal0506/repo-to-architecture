@@ -1,0 +1,27 @@
+sequenceDiagram
+participant Frontend as "Frontend"
+participant ApiRouter as "app/routers/diagram.py"
+participant DiagramSvc as "app/services/diagram_chain.py"
+participant Retrieval as "retrieve_for_diagram"
+participant VectorStore as "app/services/vector_store"
+participant LLM as "app/services/llm"
+participant MermaidUtil as "app/services/mermaid_utils"
+participant IngestRouter as "app/routers/ingest.py"
+Frontend->>IngestRouter: POST /api/ingest (url)
+IngestRouter->>VectorStore: store repository content
+VectorStore-->>IngestRouter: ack
+IngestRouter-->>Frontend: IngestAcceptedResponse
+Frontend->>ApiRouter: POST /api/generate-diagram (repo_id, mode=sequence, focus)
+ApiRouter->>DiagramSvc: generate_diagram(repo_id, mode, focus)
+DiagramSvc->>Retrieval: retrieve_for_diagram(repo_id, mode, focus)
+Retrieval->>VectorStore: query index
+VectorStore-->>Retrieval: docs
+Retrieval-->>DiagramSvc: docs
+DiagramSvc->>DiagramSvc: format_docs(docs)
+DiagramSvc->>DiagramSvc: _build_prompt(mode)
+DiagramSvc->>LLM: invoke chain with context & focus
+LLM-->>DiagramSvc: raw mermaid
+DiagramSvc->>MermaidUtil: sanitize_mermaid(raw)
+MermaidUtil-->>DiagramSvc: clean mermaid
+DiagramSvc-->>ApiRouter: DiagramResponse
+ApiRouter-->>Frontend: JSON response

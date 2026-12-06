@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant Client
+    participant NotesRouter as "notes.router"
+    participant Crud as "crud.post"
+    participant Database as "database"
+    Client->>NotesRouter: POST /notes/ payload
+    NotesRouter->>Crud: post(payload)
+    Crud->>Database: execute(query)
+    Database-->>Crud: note_id
+    Crud-->>NotesRouter: note_id
+    NotesRouter-->>Client: 201 response with note object
