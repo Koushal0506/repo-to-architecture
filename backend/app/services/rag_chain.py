@@ -13,7 +13,7 @@ from langchain_core.runnables import RunnableLambda, RunnablePassthrough
 
 from app.config import get_settings
 from app.services.llm import ConfigError, get_llm, invoke_with_retry
-from app.services.vector_store import IndexNotFound, search
+from app.services.vector_store import IndexNotFound, get_meta, get_repo_files, search
 
 logger = logging.getLogger(__name__)
 
@@ -26,6 +26,67 @@ MAX_HISTORY_CHARS = 800
 _CITATION_RE = re.compile(
     r"[\[【]\s*([A-Za-z0-9_.\-/]+):(\d+)(?:\s*[-‑–]\s*(\d+))?\s*[\]】]"
 )
+_OVERVIEW_QUERY_RE = re.compile(
+    r"(?:"
+    r"what\s+(?:does|is)\s+(?:this|the)\s+(?:project|repo|repository|codebase|app|application)"
+    r"|(?:summarize|summary|overview|explain|describe)\s+(?:of\s+)?(?:this|the)\s+(?:project|repo|repository|codebase|app|application)"
+    r"|(?:what|which|list|show)\s+.*(?:files|structure|languages|modules)\s+(?:are\s+)?(?:in|of)\s+(?:this|the)\s+(?:project|repo|repository|codebase)"
+    r")",
+    re.IGNORECASE,
+)
+
+
+def _is_overview_question(question: str) -> bool:
+    """Return True if the question asks for a general overview of the repository."""
+    return bool(_OVERVIEW_QUERY_RE.search(question))
+
+
+def _build_repo_overview_block(repo_id: str) -> str:
+    """Build a concise summary of repository metadata and indexed file paths."""
+    try:
+        meta = get_meta(repo_id)
+        files = get_repo_files(repo_id)
+    except Exception:
+        return ""
+    repo_name = meta.get("repo_name") or repo_id
+    stats = meta.get("stats") or {}
+    languages = stats.get("languages") or {}
+    lang_str = ", ".join(f"{k} ({v})" for k, v in languages.items()) if languages else "Unknown"
+    paths = [f["path"] for f in files[:40]]
+    more = len(files) - len(paths)
+    file_list = "\n".join(f"- {p}" for p in paths)
+    if more > 0:
+        file_list += f"\n- ... and {more} more files"
+    return (
+        f"[Repository Overview]\n"
+        f"Repository: {repo_name}\n"
+        f"Total indexed files: {len(files)}\n"
+        f"Languages: {lang_str}\n"
+        f"Files:\n{file_list}"
+    )
+
+
+def _select_docs_and_context(
+    repo_id: str,
+    question: str,
+    scored_results: list[tuple[Document, float]],
+    min_relevance: float,
+) -> tuple[list[Document], str]:
+    """Apply relevance guard, falling back to repo file overview + top chunks for overview questions."""
+    relevant_docs = [
+        doc for doc, score in scored_results if score <= min_relevance
+    ]
+    if relevant_docs:
+        return relevant_docs, format_docs(relevant_docs)
+
+    if scored_results and _is_overview_question(question):
+        fallback_docs = [doc for doc, _ in scored_results[:4]]
+        overview = _build_repo_overview_block(repo_id)
+        chunks_text = format_docs(fallback_docs)
+        context = f"{overview}\n\n{chunks_text}" if overview else chunks_text
+        return fallback_docs, context
+
+    return [], ""
 
 
 def _normalize_citation_brackets(text: str) -> str:
@@ -202,10 +263,9 @@ def answer_question(repo_id: str, question: str) -> dict[str, Any]:
     settings = get_settings()
     scored_results = search(repo_id, clean_question, k=DEFAULT_TOP_K)
 
-    # Relevance guard: FAISS returns L2 distance on normalized embeddings (lower = closer).
-    relevant_docs = [
-        doc for doc, score in scored_results if score <= settings.min_relevance
-    ]
+    relevant_docs, context_text = _select_docs_and_context(
+        repo_id, clean_question, scored_results, settings.min_relevance
+    )
     best_score = min((score for _, score in scored_results), default=None)
     logger.debug(
         "RAG retrieval for repo %s: total=%d relevant=%d best_score=%s",
@@ -218,10 +278,10 @@ def answer_question(repo_id: str, question: str) -> dict[str, Any]:
     if not relevant_docs:
         return {"answer": NOT_FOUND_ANSWER, "sources": []}
 
-    # LCEL pipeline: retrieved docs -> format_docs -> ChatPromptTemplate -> LLM -> StrOutputParser
+    # LCEL pipeline: retrieved docs -> context_text -> ChatPromptTemplate -> LLM -> StrOutputParser
     chain = (
         {
-            "context": RunnableLambda(lambda _q: format_docs(relevant_docs)),
+            "context": RunnableLambda(lambda _q: context_text),
             "question": RunnablePassthrough(),
         }
         | CHAT_PROMPT
@@ -284,9 +344,9 @@ async def stream_answer_question(
         return
 
     settings = get_settings()
-    relevant_docs = [
-        doc for doc, score in scored_results if score <= settings.min_relevance
-    ]
+    relevant_docs, context_text = _select_docs_and_context(
+        repo_id, clean_question, scored_results, settings.min_relevance
+    )
 
     if not relevant_docs:
         yield {"type": "sources", "sources": []}
@@ -301,7 +361,7 @@ async def stream_answer_question(
     try:
         chain = (
             {
-                "context": RunnableLambda(lambda _q: format_docs(relevant_docs)),
+                "context": RunnableLambda(lambda _q: context_text),
                 "question": RunnablePassthrough(),
             }
             | CHAT_PROMPT
