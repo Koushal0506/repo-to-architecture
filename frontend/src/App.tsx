@@ -414,6 +414,8 @@ export function App() {
         status={diagram.status}
         isLoading={diagram.isLoading}
         elapsedSeconds={diagram.elapsedSeconds}
+        accuracyPercent={diagram.accuracyPercent}
+        accuracyBreakdown={diagram.accuracyBreakdown}
         exportNotice={exportNotice}
         onGenerate={runRegenerate}
         onRegenerate={handleRegenerateClick}

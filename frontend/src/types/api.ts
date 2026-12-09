@@ -114,6 +114,12 @@ export interface DiagramSource {
   end_line: number;
 }
 
+export interface DiagramAccuracyBreakdown {
+  grounding?: number;
+  coverage?: number;
+  structure?: number;
+}
+
 export interface DiagramResponse {
   mode: DiagramMode;
   mermaid: string;
@@ -121,6 +127,8 @@ export interface DiagramResponse {
   generation_seconds: number;
   repaired: boolean;
   warnings: string[];
+  accuracy_percent?: number;
+  accuracy_breakdown?: DiagramAccuracyBreakdown;
 }
 
 export interface FixMermaidResponse {

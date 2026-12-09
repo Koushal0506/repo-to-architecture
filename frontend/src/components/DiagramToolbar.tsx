@@ -7,10 +7,11 @@ import {
   Loader2,
   Play,
   RefreshCw,
+  ShieldCheck,
   Square,
 } from "lucide-react";
 import type { DiagramStatus } from "../hooks/useDiagram";
-import type { DiagramMode } from "../types/api";
+import type { DiagramAccuracyBreakdown, DiagramMode } from "../types/api";
 
 interface DiagramToolbarProps {
   hasRepo: boolean;
@@ -25,6 +26,8 @@ interface DiagramToolbarProps {
   status: DiagramStatus;
   isLoading: boolean;
   elapsedSeconds: number;
+  accuracyPercent: number | null;
+  accuracyBreakdown: DiagramAccuracyBreakdown | null;
   exportNotice: { ok: boolean; text: string } | null;
   onGenerate: () => void;
   onRegenerate: () => void;
@@ -54,6 +57,8 @@ export function DiagramToolbar({
   status,
   isLoading,
   elapsedSeconds,
+  accuracyPercent,
+  accuracyBreakdown,
   exportNotice,
   onGenerate,
   onRegenerate,
@@ -174,6 +179,28 @@ export function DiagramToolbar({
           <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
           Mermaid Code
         </button>
+
+        {hasDiagram && accuracyPercent !== null && !isLoading && (
+          <span
+            role="status"
+            aria-label={`Architecture accuracy ${accuracyPercent} percent`}
+            title={
+              accuracyBreakdown
+                ? `Code grounding: ${accuracyBreakdown.grounding ?? 0}/50 · Context coverage: ${accuracyBreakdown.coverage ?? 0}/25 · Syntax validity: ${accuracyBreakdown.structure ?? 0}/25`
+                : `Estimated architecture accuracy: ${accuracyPercent}%`
+            }
+            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold ${
+              accuracyPercent >= 80
+                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                : accuracyPercent >= 60
+                  ? "border-amber-200 bg-amber-50 text-amber-800"
+                  : "border-rose-200 bg-rose-50 text-rose-800"
+            }`}
+          >
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            Accuracy: {accuracyPercent}%
+          </span>
+        )}
 
         {/* Export buttons */}
         <div className="ml-auto flex items-center gap-1.5">

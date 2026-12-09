@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { validateMermaid } from "../lib/mermaidBridge";
 import { ApiError, fixMermaid, generateDiagram } from "../services/api";
-import type { DiagramMode, DiagramSource } from "../types/api";
+import type { DiagramAccuracyBreakdown, DiagramMode, DiagramSource } from "../types/api";
 
 const MAX_AUTO_FIX_ATTEMPTS = 2;
 const DIAGRAM_MODE_STORAGE_KEY = "repo_to_arch_diagram_mode";
@@ -49,6 +49,8 @@ interface CachedModeState {
   insufficientContextMessage: string | null;
   warnings: string[];
   repaired: boolean;
+  accuracyPercent: number | null;
+  accuracyBreakdown: DiagramAccuracyBreakdown | null;
   focus?: string;
 }
 
@@ -66,6 +68,9 @@ export function useDiagram(repoId: string | null) {
   >(null);
   const [warnings, setWarnings] = useState<string[]>([]);
   const [repaired, setRepaired] = useState(false);
+  const [accuracyPercent, setAccuracyPercent] = useState<number | null>(null);
+  const [accuracyBreakdown, setAccuracyBreakdown] =
+    useState<DiagramAccuracyBreakdown | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
   const cacheRef = useRef<
@@ -120,6 +125,8 @@ export function useDiagram(repoId: string | null) {
         setInsufficientContextMessage(cached.insufficientContextMessage);
         setWarnings(cached.warnings);
         setRepaired(cached.repaired);
+        setAccuracyPercent(cached.accuracyPercent);
+        setAccuracyBreakdown(cached.accuracyBreakdown);
         if (targetMode === "sequence" && cached.focus) {
           setFocus(cached.focus);
         }
@@ -132,6 +139,8 @@ export function useDiagram(repoId: string | null) {
         setInsufficientContextMessage(null);
         setWarnings([]);
         setRepaired(false);
+        setAccuracyPercent(null);
+        setAccuracyBreakdown(null);
       }
     },
     [],
@@ -233,6 +242,8 @@ export function useDiagram(repoId: string | null) {
       setInsufficientContextMessage(null);
       setWarnings([]);
       setRepaired(false);
+      setAccuracyPercent(null);
+      setAccuracyBreakdown(null);
       setStatus("generating");
 
       try {
@@ -253,12 +264,17 @@ export function useDiagram(repoId: string | null) {
           ? "error"
           : "ready";
         const nextRepaired = res.repaired || validated.repaired;
+        const nextAccuracy =
+          typeof res.accuracy_percent === "number" ? res.accuracy_percent : null;
+        const nextBreakdown = res.accuracy_breakdown ?? null;
 
         setMermaid(validated.code);
         setGeneratedMermaid(validated.code);
         setSources(res.sources);
         setWarnings(res.warnings);
         setRepaired(nextRepaired);
+        setAccuracyPercent(nextAccuracy);
+        setAccuracyBreakdown(nextBreakdown);
         setStatus(nextStatus);
         setError(validated.parseError);
 
@@ -271,6 +287,8 @@ export function useDiagram(repoId: string | null) {
           insufficientContextMessage: null,
           warnings: res.warnings,
           repaired: nextRepaired,
+          accuracyPercent: nextAccuracy,
+          accuracyBreakdown: nextBreakdown,
           focus: activeMode === "sequence" ? activeFocus : undefined,
         });
       } catch (err) {
@@ -292,6 +310,8 @@ export function useDiagram(repoId: string | null) {
             insufficientContextMessage: err.message,
             warnings: [],
             repaired: false,
+            accuracyPercent: null,
+            accuracyBreakdown: null,
             focus: activeMode === "sequence" ? activeFocus : undefined,
           });
           return;
@@ -350,6 +370,8 @@ export function useDiagram(repoId: string | null) {
         insufficientContextMessage: null,
         warnings,
         repaired: true,
+        accuracyPercent,
+        accuracyBreakdown,
         focus: mode === "sequence" ? focus : undefined,
       });
     } catch (err) {
@@ -363,7 +385,7 @@ export function useDiagram(repoId: string | null) {
           : "Auto-fix failed. Try regenerating the diagram.",
       );
     }
-  }, [repoId, mermaid, mode, error, sources, warnings, focus, saveModeCache]);
+  }, [repoId, mermaid, mode, error, sources, warnings, accuracyPercent, accuracyBreakdown, focus, saveModeCache]);
 
   const applyMermaid = useCallback(
     (nextCode: string) => {
@@ -380,10 +402,12 @@ export function useDiagram(repoId: string | null) {
         insufficientContextMessage: null,
         warnings,
         repaired,
+        accuracyPercent,
+        accuracyBreakdown,
         focus: mode === "sequence" ? focus : undefined,
       });
     },
-    [repoId, mode, generatedMermaid, sources, warnings, repaired, focus, saveModeCache],
+    [repoId, mode, generatedMermaid, sources, warnings, repaired, accuracyPercent, accuracyBreakdown, focus, saveModeCache],
   );
 
   const resetMermaid = useCallback(() => {
@@ -402,9 +426,11 @@ export function useDiagram(repoId: string | null) {
       insufficientContextMessage: null,
       warnings,
       repaired,
+      accuracyPercent,
+      accuracyBreakdown,
       focus: mode === "sequence" ? focus : undefined,
     });
-  }, [repoId, mode, generatedMermaid, sources, warnings, repaired, focus, saveModeCache]);
+  }, [repoId, mode, generatedMermaid, sources, warnings, repaired, accuracyPercent, accuracyBreakdown, focus, saveModeCache]);
 
   const fixMermaidText = useCallback(
     async (brokenCode: string, parseError?: string): Promise<string> => {
@@ -435,6 +461,8 @@ export function useDiagram(repoId: string | null) {
     insufficientContextMessage,
     warnings,
     repaired,
+    accuracyPercent,
+    accuracyBreakdown,
     generate,
     cancel,
     autoFixCurrent,

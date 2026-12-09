@@ -181,3 +181,62 @@ def test_insufficient_context_returns_422(monkeypatch: pytest.MonkeyPatch) -> No
         "code": "INSUFFICIENT_CONTEXT",
         "message": "No database models were found in the indexed repository.",
     }
+
+
+def test_compute_diagram_accuracy_grounded_vs_ungrounded(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Grounded diagrams should score higher than ungrounded or warned diagrams."""
+    from langchain_core.documents import Document
+
+    from app.config import get_settings
+    from app.services.diagram_chain import compute_diagram_accuracy
+    from app.services.vector_store import build_index
+
+    monkeypatch.setenv("FAISS_INDEX_DIR", str(tmp_path))
+    get_settings.cache_clear()
+
+    repo_id = "0123456789cd"
+    docs = [
+        Document(
+            page_content="class AuthRouter:\n    pass\ndef verify_token():\n    pass",
+            metadata={"file_path": "app/routers/auth.py", "start_line": 1, "end_line": 4},
+        ),
+        Document(
+            page_content="class UserService:\n    pass",
+            metadata={"file_path": "app/services/user_service.py", "start_line": 1, "end_line": 2},
+        ),
+    ]
+    build_index(
+        repo_id,
+        docs,
+        {
+            "repo_url": "https://github.com/example/app",
+            "repo_name": "example/app",
+            "commit_sha": "1111111111111111111111111111111111111111",
+            "stats": {"total_files": 2, "total_chunks": 2, "languages": {"Python": 2}},
+            "files": [
+                {"path": "app/routers/auth.py", "language": "Python", "size": 50},
+                {"path": "app/services/user_service.py", "language": "Python", "size": 30},
+            ],
+        },
+    )
+
+    grounded_mermaid = (
+        "flowchart TD\n"
+        '  A["AuthRouter"] --> B["UserService"]\n'
+    )
+    high_score, high_breakdown = compute_diagram_accuracy(
+        repo_id, grounded_mermaid, docs, repaired=False, warnings=[]
+    )
+    assert high_score == 100
+    assert high_breakdown == {"grounding": 50, "coverage": 25, "structure": 25}
+
+    ungrounded_mermaid = (
+        "flowchart TD\n"
+        '  X["Kafka Broker"] --> Y["Snowflake Warehouse"]\n'
+    )
+    low_score, low_breakdown = compute_diagram_accuracy(
+        repo_id, ungrounded_mermaid, docs, repaired=True, warnings=["Syntax issue"]
+    )
+    assert low_breakdown["grounding"] == 0
+    assert low_breakdown["structure"] == 10
+    assert low_score < 50

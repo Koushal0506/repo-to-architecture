@@ -200,6 +200,8 @@ class DiagramResponse(BaseModel):
     generation_seconds: float
     repaired: bool = False
     warnings: list[str] = Field(default_factory=list)
+    accuracy_percent: int = Field(default=0, ge=0, le=100)
+    accuracy_breakdown: dict[str, int] = Field(default_factory=dict)
 
 
 class FixMermaidRequest(BaseModel):

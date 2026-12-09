@@ -56,6 +56,8 @@ def create_diagram(request: Request, payload: DiagramRequest) -> DiagramResponse
             generation_seconds=result["generation_seconds"],
             repaired=result["repaired"],
             warnings=result["warnings"],
+            accuracy_percent=result["accuracy_percent"],
+            accuracy_breakdown=result["accuracy_breakdown"],
         )
     except InsufficientContextError as exc:
         raise APIError(
