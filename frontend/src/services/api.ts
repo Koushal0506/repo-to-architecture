@@ -22,7 +22,7 @@ import type {
 } from "../types/api";
 
 const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL?.trim() || "http://localhost:8000"
+  import.meta.env.VITE_API_BASE_URL?.trim() || "http://backend-production-24130fe7.up.railway.app"
 ).replace(/\/+$/, "");
 
 export class ApiError extends Error {
